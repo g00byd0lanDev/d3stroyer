@@ -1,0 +1,867 @@
+<title>D3stroyer Panel</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Inter:wght@400;500;600&display=swap">
+
+<style>
+/* ── layout: single-column mobile panel, dark-first ──────────────── */
+:root {
+  --bg:       #0a0b0d;
+  --surface:  #111318;
+  --border:   #1e2128;
+  --muted:    #2a2d35;
+  --fg:       #e8eaf0;
+  --fg2:      #8a8fa0;
+  --accent:   #00d4ff;
+  --accent2:  #0099cc;
+  --danger:   #ff4455;
+  --ok:       #00e676;
+  --warn:     #ffaa00;
+  --radius:   10px;
+  --mono: 'JetBrains Mono', monospace;
+  --sans: 'Inter', system-ui, sans-serif;
+  color-scheme: dark;
+}
+
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    --bg:      #f0f2f5;
+    --surface: #ffffff;
+    --border:  #dde1ea;
+    --muted:   #e4e7ef;
+    --fg:      #0f1117;
+    --fg2:     #5a6070;
+    --accent:  #0077aa;
+    --accent2: #005588;
+    color-scheme: light;
+  }
+}
+:root[data-theme="light"] {
+  --bg:      #f0f2f5;
+  --surface: #ffffff;
+  --border:  #dde1ea;
+  --muted:   #e4e7ef;
+  --fg:      #0f1117;
+  --fg2:     #5a6070;
+  --accent:  #0077aa;
+  --accent2: #005588;
+  color-scheme: light;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: var(--sans);
+  background: var(--bg);
+  color: var(--fg);
+  min-height: 100%;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 0 max(24px, env(safe-area-inset-bottom, 0px));
+  font-size: 14px;
+}
+
+/* ── top bar ──────────────────────────────────────────────────────── */
+header {
+  position: sticky;
+  top: env(safe-area-inset-top, 0px);
+  z-index: 10;
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 0;
+  gap: 12px;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0 0 auto;
+  height: env(safe-area-inset-top, 0px);
+  z-index: 11;
+  background: var(--bg);
+}
+
+.logo {
+  font-family: var(--mono);
+  font-weight: 700;
+  font-size: 15px;
+  color: var(--accent);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.status-pill {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--fg2);
+  letter-spacing: 0.05em;
+}
+
+.dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--muted);
+  flex-shrink: 0;
+}
+.dot.ok   { background: var(--ok);   box-shadow: 0 0 6px var(--ok); }
+.dot.warn { background: var(--warn); box-shadow: 0 0 6px var(--warn); }
+.dot.err  { background: var(--danger); }
+
+/* ── tabs ─────────────────────────────────────────────────────────── */
+.tabs {
+  display: flex;
+  gap: 4px;
+  padding: 12px 0 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.tabs::-webkit-scrollbar { display: none; }
+
+.tab-btn {
+  flex-shrink: 0;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--fg2);
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 7px 14px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: color .15s, border-color .15s, background .15s;
+}
+.tab-btn.active, .tab-btn:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 8%, var(--surface));
+}
+
+/* ── sections ─────────────────────────────────────────────────────── */
+.tab-panel { display: none; }
+.tab-panel.active { display: block; }
+
+.section {
+  margin-top: 16px;
+}
+
+.section-title {
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--fg2);
+  margin-bottom: 8px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--border);
+}
+
+/* ── card ─────────────────────────────────────────────────────────── */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 13px 14px;
+  gap: 12px;
+  min-height: 50px;
+}
+
+.row + .row {
+  border-top: 1px solid var(--border);
+}
+
+.row-label {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--fg);
+  flex: 1;
+  min-width: 0;
+}
+.row-label small {
+  display: block;
+  font-size: 11px;
+  color: var(--fg2);
+  font-weight: 400;
+  margin-top: 2px;
+}
+
+/* ── toggle ───────────────────────────────────────────────────────── */
+.toggle {
+  position: relative;
+  width: 44px;
+  height: 25px;
+  flex-shrink: 0;
+}
+.toggle input { opacity: 0; width: 0; height: 0; position: absolute; }
+.toggle-track {
+  position: absolute;
+  inset: 0;
+  border-radius: 25px;
+  background: var(--muted);
+  cursor: pointer;
+  transition: background .2s;
+}
+.toggle input:checked + .toggle-track { background: var(--accent); }
+.toggle-track::after {
+  content: "";
+  position: absolute;
+  left: 3px;
+  top: 3px;
+  width: 19px;
+  height: 19px;
+  border-radius: 50%;
+  background: #fff;
+  transition: transform .2s;
+}
+.toggle input:checked + .toggle-track::after { transform: translateX(19px); }
+
+/* ── slider ───────────────────────────────────────────────────────── */
+.slider-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1;
+  min-width: 0;
+}
+.slider-val {
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--accent);
+  min-width: 36px;
+  text-align: right;
+}
+input[type=range] {
+  -webkit-appearance: none;
+  appearance: none;
+  flex: 1;
+  height: 4px;
+  border-radius: 4px;
+  background: var(--muted);
+  outline: none;
+  cursor: pointer;
+}
+input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 6px color-mix(in srgb, var(--accent) 50%, transparent);
+}
+
+/* ── select ───────────────────────────────────────────────────────── */
+select {
+  background: var(--muted);
+  border: 1px solid var(--border);
+  color: var(--fg);
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 6px 10px;
+  border-radius: 6px;
+  outline: none;
+  cursor: pointer;
+  flex-shrink: 0;
+  max-width: 120px;
+}
+
+/* ── apply button ─────────────────────────────────────────────────── */
+.apply-bar {
+  position: fixed;
+  bottom: max(16px, env(safe-area-inset-bottom, 0px));
+  left: max(16px, env(safe-area-inset-left, 0px));
+  right: max(16px, env(safe-area-inset-right, 0px));
+  z-index: 10;
+}
+
+.apply-btn {
+  width: 100%;
+  background: var(--accent);
+  color: #000;
+  font-family: var(--mono);
+  font-weight: 700;
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  border: none;
+  border-radius: 10px;
+  padding: 15px;
+  cursor: pointer;
+  transition: opacity .15s, transform .1s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.apply-btn:active { opacity: .8; transform: scale(.98); }
+.apply-btn.sending { opacity: .6; pointer-events: none; }
+.apply-btn.ok-state { background: var(--ok); }
+
+/* padding so content doesn't hide behind fixed button */
+.content-pad { padding-bottom: 80px; }
+
+/* ── feedback toast ───────────────────────────────────────────────── */
+#toast {
+  position: fixed;
+  top: calc(env(safe-area-inset-top, 0px) + 60px);
+  left: 50%;
+  transform: translateX(-50%) translateY(-10px);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--fg);
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 8px 18px;
+  border-radius: 20px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .2s, transform .2s;
+  white-space: nowrap;
+  z-index: 20;
+}
+#toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+</style>
+
+<header>
+  <span class="logo">D3stroyer</span>
+  <div class="status-pill">
+    <div class="dot" id="dot"></div>
+    <span id="status-txt">aguardando</span>
+  </div>
+</header>
+
+<div class="content-pad">
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="aim">Aimbot</button>
+    <button class="tab-btn" data-tab="vis">Visuais</button>
+    <button class="tab-btn" data-tab="sys">Sistema</button>
+  </div>
+
+  <!-- ── AIMBOT ─────────────────────────────────────────────── -->
+  <div class="tab-panel active" id="tab-aim">
+
+    <div class="section">
+      <div class="section-title">Configurações principais</div>
+      <div class="card">
+        <div class="row">
+          <div class="row-label">Aimbot<small>Mira automática</small></div>
+          <label class="toggle"><input type="checkbox" id="aimbotEnabled"><span class="toggle-track"></span></label>
+        </div>
+        <div class="row">
+          <div class="row-label">Pull automático</div>
+          <label class="toggle"><input type="checkbox" id="aimbotPull"><span class="toggle-track"></span></label>
+        </div>
+        <div class="row">
+          <div class="row-label">Aim Lock 2x</div>
+          <label class="toggle"><input type="checkbox" id="aimLock2x"><span class="toggle-track"></span></label>
+        </div>
+        <div class="row">
+          <div class="row-label">No Recoil<small>Sem recuo</small></div>
+          <label class="toggle"><input type="checkbox" id="noRecoil"><span class="toggle-track"></span></label>
+        </div>
+        <div class="row">
+          <div class="row-label">Visible Check</div>
+          <label class="toggle"><input type="checkbox" id="visibleCheck"><span class="toggle-track"></span></label>
+        </div>
+        <div class="row">
+          <div class="row-label">Pull Up</div>
+          <label class="toggle"><input type="checkbox" id="pullUp"><span class="toggle-track"></span></label>
+        </div>
+        <div class="row">
+          <div class="row-label">Ignorar Bots</div>
+          <label class="toggle"><input type="checkbox" id="ignoreBots"><span class="toggle-track"></span></label>
+        </div>
+        <div class="row">
+          <div class="row-label">Ignorar Abatidos</div>
+          <label class="toggle"><input type="checkbox" id="ignoreKnocked"><span class="toggle-track"></span></label>
+        </div>
+        <div class="row">
+          <div class="row-label">Mostrar FOV</div>
+          <label class="toggle"><input type="checkbox" id="showAimbotFov"><span class="toggle-track"></span></label>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Tipo e alvo</div>
+      <div class="card">
+        <div class="row">
+          <div class="row-label">Tipo</div>
+          <select id="aimbotType">
+            <option value="safe">Safe</option>
+            <option value="rage">Rage</option>
+          </select>
+        </div>
+        <div class="row">
+          <div class="row-label">Alvo</div>
+          <select id="aimbotTarget">
+            <option value="neck">Pescoço</option>
+            <option value="chest0">Peito 0</option>
+            <option value="chest1">Peito 1</option>
+            <option value="chest2">Peito 2</option>
+            <option value="chest3">Peito 3</option>
+            <option value="chest4">Peito 4</option>
+            <option value="random">Aleatório</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Ajustes</div>
+      <div class="card">
+        <div class="row">
+          <div class="row-label">FOV</div>
+          <div class="slider-wrap">
+            <input type="range" id="aimbotFov" min="1" max="360" value="360">
+            <span class="slider-val" id="aimbotFov-v">360</span>
+          </div>
+        </div>
+        <div class="row">
+          <div class="row-label">Distância máx.</div>
+          <div class="slider-wrap">
+            <input type="range" id="aimbotMaxDistance" min="1" max="500" value="200">
+            <span class="slider-val" id="aimbotMaxDistance-v">200</span>
+          </div>
+        </div>
+        <div class="row">
+          <div class="row-label">Controle de Recuo<small>%</small></div>
+          <div class="slider-wrap">
+            <input type="range" id="recoilControl" min="0" max="100" value="100">
+            <span class="slider-val" id="recoilControl-v">100</span>
+          </div>
+        </div>
+        <div class="row">
+          <div class="row-label">Delay (ms)</div>
+          <div class="slider-wrap">
+            <input type="range" id="aimbotDelay" min="0" max="500" value="0">
+            <span class="slider-val" id="aimbotDelay-v">0</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Silent Aim</div>
+      <div class="card">
+        <div class="row">
+          <div class="row-label">Silent Aimbot</div>
+          <label class="toggle"><input type="checkbox" id="silentEnabled"><span class="toggle-track"></span></label>
+        </div>
+        <div class="row">
+          <div class="row-label">FOV Silent</div>
+          <div class="slider-wrap">
+            <input type="range" id="silentFov" min="1" max="360" value="90">
+            <span class="slider-val" id="silentFov-v">90</span>
+          </div>
+        </div>
+        <div class="row">
+          <div class="row-label">Distância Silent</div>
+          <div class="slider-wrap">
+            <input type="range" id="silentMaxDistance" min="1" max="500" value="200">
+            <span class="slider-val" id="silentMaxDistance-v">200</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Extras</div>
+      <div class="card">
+        <div class="row">
+          <div class="row-label">No Fire Delay<small>Sem atraso de disparo</small></div>
+          <label class="toggle"><input type="checkbox" id="noFireDelay"><span class="toggle-track"></span></label>
+        </div>
+        <div class="row">
+          <div class="row-label">Weapon Attributes</div>
+          <label class="toggle"><input type="checkbox" id="weaponAttributes"><span class="toggle-track"></span></label>
+        </div>
+        <div class="row">
+          <div class="row-label">Nível Attributes</div>
+          <div class="slider-wrap">
+            <input type="range" id="weaponAttributesLevel" min="1" max="5" value="1">
+            <span class="slider-val" id="weaponAttributesLevel-v">1</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /aim -->
+
+  <!-- ── VISUAIS ────────────────────────────────────────────── -->
+  <div class="tab-panel" id="tab-vis">
+
+    <div class="section">
+      <div class="section-title">ESP</div>
+      <div class="card">
+        <div class="row">
+          <div class="row-label">ESP Ativo</div>
+          <label class="toggle"><input type="checkbox" id="espEnabled"><span class="toggle-track"></span></label>
+        </div>
+        <div class="row">
+          <div class="row-label">Watermark</div>
+          <label class="toggle"><input type="checkbox" id="espWatermark"><span class="toggle-track"></span></label>
+        </div>
+        <div class="row">
+          <div class="row-label">Inimigos</div>
+          <label class="toggle"><input type="checkbox" id="espEnemies"><span class="toggle-track"></span></label>
+        </div>
+        <div class="row">
+          <div class="row-label">Arma</div>
+          <label class="toggle"><input type="checkbox" id="espWeapon"><span class="toggle-track"></span></label>
+        </div>
+        <div class="row">
+          <div class="row-label">Snap Lines</div>
+          <label class="toggle"><input type="checkbox" id="espSnapLines"><span class="toggle-track"></span></label>
+        </div>
+        <div class="row">
+          <div class="row-label">Barra de Vida</div>
+          <label class="toggle"><input type="checkbox" id="espHealthBar"><span class="toggle-track"></span></label>
+        </div>
+        <div class="row">
+          <div class="row-label">Box</div>
+          <label class="toggle"><input type="checkbox" id="espBox"><span class="toggle-track"></span></label>
+        </div>
+        <div class="row">
+          <div class="row-label">Box Preenchida</div>
+          <label class="toggle"><input type="checkbox" id="espBoxFilled"><span class="toggle-track"></span></label>
+        </div>
+        <div class="row">
+          <div class="row-label">Nome</div>
+          <label class="toggle"><input type="checkbox" id="espName"><span class="toggle-track"></span></label>
+        </div>
+        <div class="row">
+          <div class="row-label">Distância</div>
+          <label class="toggle"><input type="checkbox" id="espDistance"><span class="toggle-track"></span></label>
+        </div>
+        <div class="row">
+          <div class="row-label">Esqueleto</div>
+          <label class="toggle"><input type="checkbox" id="espSkeleton"><span class="toggle-track"></span></label>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Estilos ESP</div>
+      <div class="card">
+        <div class="row">
+          <div class="row-label">Estilo Arma</div>
+          <select id="espWeaponStyle">
+            <option value="none">Nenhum</option>
+            <option value="text">Texto</option>
+            <option value="icon">Ícone</option>
+            <option value="both">Ambos</option>
+          </select>
+        </div>
+        <div class="row">
+          <div class="row-label">Snap Lines Pos.</div>
+          <select id="espSnapLinesPosition">
+            <option value="none">Nenhum</option>
+            <option value="top">Topo</option>
+            <option value="bottom">Base</option>
+          </select>
+        </div>
+        <div class="row">
+          <div class="row-label">Estilo Vida</div>
+          <select id="espHealthBarStyle">
+            <option value="none">Nenhum</option>
+            <option value="left">Esquerda</option>
+            <option value="right">Direita</option>
+            <option value="top">Topo</option>
+            <option value="bottom">Base</option>
+            <option value="text">Texto</option>
+          </select>
+        </div>
+        <div class="row">
+          <div class="row-label">Estilo Box</div>
+          <select id="espBoxStyle">
+            <option value="none">Nenhum</option>
+            <option value="full">Completa</option>
+            <option value="cornered">Cantos</option>
+            <option value="filled">Preenchida</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Ajustes visuais</div>
+      <div class="card">
+        <div class="row">
+          <div class="row-label">Distância render</div>
+          <div class="slider-wrap">
+            <input type="range" id="espRenderDistance" min="1" max="300" value="140">
+            <span class="slider-val" id="espRenderDistance-v">140</span>
+          </div>
+        </div>
+        <div class="row">
+          <div class="row-label">Tamanho texto</div>
+          <div class="slider-wrap">
+            <input type="range" id="espTextSize" min="8" max="30" value="15">
+            <span class="slider-val" id="espTextSize-v">15</span>
+          </div>
+        </div>
+        <div class="row">
+          <div class="row-label">Espessura</div>
+          <div class="slider-wrap">
+            <input type="range" id="espThickness" min="1" max="5" value="1">
+            <span class="slider-val" id="espThickness-v">1</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Chams</div>
+      <div class="card">
+        <div class="row">
+          <div class="row-label">Chams<small>Destacar inimigos</small></div>
+          <label class="toggle"><input type="checkbox" id="chamsEnabled"><span class="toggle-track"></span></label>
+        </div>
+        <div class="row">
+          <div class="row-label">Chams Agressivo</div>
+          <label class="toggle"><input type="checkbox" id="chamsAggressive"><span class="toggle-track"></span></label>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /vis -->
+
+  <!-- ── SISTEMA ────────────────────────────────────────────── -->
+  <div class="tab-panel" id="tab-sys">
+
+    <div class="section">
+      <div class="section-title">Sistema</div>
+      <div class="card">
+        <div class="row">
+          <div class="row-label">Stream Mode<small>Oculta overlay em capturas</small></div>
+          <label class="toggle"><input type="checkbox" id="streamMode"><span class="toggle-track"></span></label>
+        </div>
+        <div class="row">
+          <div class="row-label">Frame Rate</div>
+          <div class="slider-wrap">
+            <input type="range" id="frameRate" min="30" max="360" value="240">
+            <span class="slider-val" id="frameRate-v">240</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Conexão</div>
+      <div class="card">
+        <div class="row">
+          <div class="row-label">Servidor<small id="server-url-txt">—</small></div>
+        </div>
+        <div class="row">
+          <div class="row-label">Último sync<small id="last-sync">—</small></div>
+        </div>
+        <div class="row">
+          <div class="row-label">Envios bem-sucedidos<small id="ok-count">0</small></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Ações</div>
+      <div class="card">
+        <div class="row">
+          <div class="row-label">Resetar tudo para padrão</div>
+          <button id="resetBtn" style="
+            background: var(--danger);
+            color: #fff;
+            border: none;
+            border-radius: 6px;
+            font-family: var(--mono);
+            font-size: 11px;
+            font-weight: 700;
+            padding: 7px 12px;
+            cursor: pointer;
+            letter-spacing: .05em;
+          ">RESET</button>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /sys -->
+
+</div><!-- /content-pad -->
+
+<div class="apply-bar">
+  <button class="apply-btn" id="applyBtn">▶ APLICAR</button>
+</div>
+
+<div id="toast">Configurações aplicadas</div>
+
+<script>
+'use strict';
+
+const SERVER = window.location.origin;
+let okCount = 0;
+
+// ── estado padrão ───────────────────────────────────────────────────
+const DEFAULTS = {
+  schemaVersion: 1,
+  aimbotEnabled: false, aimbotPull: false, aimLock2x: false,
+  noRecoil: false, visibleCheck: false, pullUp: false,
+  ignoreBots: false, ignoreKnocked: false, showAimbotFov: false,
+  aimbotType: 'safe', aimbotTarget: 'neck',
+  aimbotFov: 360, aimbotMaxDistance: 200,
+  recoilControl: 100, pullUpHeight: 0.5, pullUpTime: 50, aimbotDelay: 0,
+  silentEnabled: false, silentFov: 90, silentMaxDistance: 200,
+  noFireDelay: false, weaponAttributes: false, weaponAttributesLevel: 1,
+  espEnabled: false, espWatermark: false, espEnemies: false,
+  espWeapon: false, espSnapLines: false, espHealthBar: false,
+  espBox: false, espBoxFilled: false, espName: false,
+  espDistance: false, espSkeleton: false,
+  espWeaponStyle: 'none', espSnapLinesPosition: 'none',
+  espHealthBarStyle: 'none', espBoxStyle: 'none',
+  espRenderDistance: 140, espTextSize: 15, espThickness: 1,
+  chamsEnabled: false, chamsAggressive: false,
+  streamMode: false, frameRate: 240
+};
+
+// ── conectar controles ──────────────────────────────────────────────
+function getState() {
+  const s = {};
+  document.querySelectorAll('input[type=checkbox][id]').forEach(el => {
+    s[el.id] = el.checked;
+  });
+  document.querySelectorAll('select[id]').forEach(el => {
+    s[el.id] = el.value;
+  });
+  document.querySelectorAll('input[type=range][id]').forEach(el => {
+    s[el.id] = Number(el.value);
+  });
+  s.schemaVersion = 1;
+  return s;
+}
+
+function setState(data) {
+  Object.entries(data).forEach(([k, v]) => {
+    const el = document.getElementById(k);
+    if (!el) return;
+    if (el.type === 'checkbox') el.checked = !!v;
+    else if (el.type === 'range') { el.value = v; updateSliderVal(el); }
+    else el.value = v;
+  });
+}
+
+function updateSliderVal(el) {
+  const v = document.getElementById(el.id + '-v');
+  if (v) v.textContent = el.value;
+}
+
+// sliders live update
+document.querySelectorAll('input[type=range]').forEach(el => {
+  el.addEventListener('input', () => updateSliderVal(el));
+});
+
+// ── tabs ────────────────────────────────────────────────────────────
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+  });
+});
+
+// ── status ──────────────────────────────────────────────────────────
+const dot = document.getElementById('dot');
+const statusTxt = document.getElementById('status-txt');
+function setStatus(s) {
+  dot.className = 'dot ' + (s === 'ok' ? 'ok' : s === 'warn' ? 'warn' : 'err');
+  statusTxt.textContent = s === 'ok' ? 'conectado' : s === 'warn' ? 'tentando...' : 'offline';
+}
+
+// ── toast ───────────────────────────────────────────────────────────
+let toastTimer;
+function showToast(msg, isErr) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.style.borderColor = isErr ? 'var(--danger)' : 'var(--ok)';
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2000);
+}
+
+// ── carregar estado do servidor ─────────────────────────────────────
+async function loadState() {
+  try {
+    const r = await fetch(SERVER + '/api/state');
+    if (!r.ok) throw new Error(r.status);
+    const { state } = await r.json();
+    if (state) setState(state);
+    setStatus('ok');
+  } catch {
+    setStatus('warn');
+  }
+}
+
+// ── aplicar ─────────────────────────────────────────────────────────
+document.getElementById('applyBtn').addEventListener('click', async () => {
+  const btn = document.getElementById('applyBtn');
+  btn.classList.add('sending');
+  btn.textContent = '⏳ ENVIANDO...';
+  try {
+    const r = await fetch(SERVER + '/api/update', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(getState())
+    });
+    if (!r.ok) throw new Error(r.status);
+    okCount++;
+    document.getElementById('ok-count').textContent = okCount;
+    document.getElementById('last-sync').textContent = new Date().toLocaleTimeString('pt-BR');
+    setStatus('ok');
+    btn.classList.add('ok-state');
+    btn.textContent = '✓ APLICADO';
+    showToast('Configurações aplicadas!');
+    setTimeout(() => {
+      btn.classList.remove('sending', 'ok-state');
+      btn.textContent = '▶ APLICAR';
+    }, 1500);
+  } catch {
+    setStatus('err');
+    btn.classList.remove('sending');
+    btn.textContent = '▶ APLICAR';
+    showToast('Erro ao enviar', true);
+  }
+});
+
+// ── reset ───────────────────────────────────────────────────────────
+document.getElementById('resetBtn').addEventListener('click', () => {
+  setState(DEFAULTS);
+  showToast('Resetado para padrão');
+});
+
+// ── info ────────────────────────────────────────────────────────────
+document.getElementById('server-url-txt').textContent = SERVER;
+
+// ── boot ────────────────────────────────────────────────────────────
+setState(DEFAULTS);
+loadState();
+</script>
