@@ -4,16 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#07080d">
-<title>ProfewFree</title>
+<title>D3stroyer</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Inter:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 :root {
   color-scheme: dark;
   --bg:          #07080d;
   --surface:     #0d0f17;
-  --surface-2:   #131720;
+  --surface2:    #131720;
   --line:        rgba(255,255,255,0.065);
   --line-hot:    rgba(255,53,32,0.22);
   --text:        #edf0fa;
@@ -21,12 +21,15 @@
   --accent:      #ff3520;
   --accent-soft: #ff6b55;
   --accent-glow: rgba(255,53,32,0.18);
-  --online:      #00dba8;
-  --online-glow: rgba(0,219,168,0.15);
+  --ok:          #00dba8;
+  --ok-glow:     rgba(0,219,168,0.15);
   --danger:      #ff3d6a;
+  --warn:        #ffaa00;
   --r:           13px;
   --r-lg:        18px;
-  font-family: 'Rajdhani', 'Inter', ui-sans-serif, system-ui, sans-serif;
+  --mono: 'JetBrains Mono', monospace;
+  --sans: 'Rajdhani', ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--sans);
   font-weight: 500;
 }
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
@@ -34,71 +37,71 @@ html,body{height:100%}
 body{
   min-height:100vh;
   background:
-    radial-gradient(ellipse 60% 40% at 92% -5%, rgba(255,53,32,0.13) 0%, transparent 55%),
-    radial-gradient(ellipse 40% 30% at 8% 100%, rgba(255,53,32,0.07) 0%, transparent 50%),
+    radial-gradient(ellipse 60% 40% at 92% -5%, rgba(255,53,32,0.12) 0%, transparent 55%),
+    radial-gradient(ellipse 40% 30% at 8% 100%, rgba(255,53,32,0.06) 0%, transparent 50%),
     var(--bg);
   color:var(--text);
   -webkit-tap-highlight-color:transparent;
+  font-size:15px;
 }
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:transparent}
 [hidden]{display:none!important}
 
-/* ── PAIR SCREEN ── */
-.screen-center{
+/* ── SCREENS ── */
+.screen{
   min-height:100vh;
   display:grid;place-items:center;
-  padding:28px 18px;
-}
-.card{
-  width:min(100%,400px);
-  padding:32px 24px;
-  border:1px solid var(--line);
-  border-radius:var(--r-lg);
-  background:rgba(13,15,23,0.92);
-  box-shadow:0 32px 80px rgba(0,0,0,0.5);
-  backdrop-filter:blur(24px);
+  padding:max(28px,env(safe-area-inset-top)) 18px max(28px,env(safe-area-inset-bottom));
 }
 
-.logo{
-  display:flex;align-items:center;gap:11px;
-  margin-bottom:28px;
+/* ── LOGIN CARD ── */
+.login-card{
+  width:min(100%,390px);
+  padding:32px 24px 28px;
+  border:1px solid var(--line-hot);
+  border-radius:var(--r-lg);
+  background:rgba(13,15,23,0.95);
+  box-shadow:0 32px 80px rgba(0,0,0,0.55), 0 0 0 1px rgba(255,53,32,0.08);
+  backdrop-filter:blur(28px);
 }
-.logo-mark{
-  width:52px;height:52px;
+.brand{
+  display:flex;align-items:center;gap:13px;
+  margin-bottom:30px;
+}
+.brand-mark{
+  width:52px;height:52px;flex-shrink:0;
   display:grid;place-items:center;
   border-radius:14px;
-  background:linear-gradient(145deg,#ff4a30,#c41a05);
-  box-shadow:0 10px 30px rgba(255,53,32,0.3);
-  font-size:22px;font-weight:700;
-  color:#fff;
-  letter-spacing:-.02em;
-  flex-shrink:0;
+  background:linear-gradient(145deg,#ff4a30,#b81500);
+  box-shadow:0 10px 28px rgba(255,53,32,0.35);
+  font-family:var(--mono);
+  font-size:13px;font-weight:700;
+  color:#fff;letter-spacing:-.01em;
 }
-.logo-text{
-  line-height:1;
-}
-.logo-text strong{
+.brand-text strong{
   display:block;
-  font-size:22px;font-weight:700;letter-spacing:.04em;
+  font-size:21px;font-weight:700;letter-spacing:.04em;
   color:var(--text);
 }
-.logo-text span{
+.brand-text span{
   font-size:11px;font-weight:600;letter-spacing:.12em;
   color:var(--accent-soft);
-  text-transform:uppercase;
 }
-.card h1{
-  font-size:clamp(28px,8vw,38px);
-  font-weight:700;letter-spacing:-.02em;
-  line-height:1.1;margin-bottom:8px;
+.login-card h1{
+  font-size:clamp(26px,8vw,34px);
+  font-weight:700;letter-spacing:-.01em;
+  line-height:1.1;margin-bottom:7px;
 }
-.card .sub{
-  color:var(--muted);font-size:14px;font-weight:400;
-  line-height:1.55;margin-bottom:28px;
+.login-card .sub{
+  color:var(--muted);font-size:13px;font-weight:400;
+  line-height:1.55;margin-bottom:26px;
 }
 .field{display:grid;gap:7px;margin-bottom:14px}
-.field label{font-size:12px;font-weight:700;letter-spacing:.06em;color:#9ba3bb}
+.field label{
+  font-size:11px;font-weight:700;letter-spacing:.08em;
+  color:#8b93aa;
+}
 .field input{
   width:100%;
   padding:14px 16px;
@@ -107,715 +110,908 @@ button{cursor:pointer;border:0;background:transparent}
   outline:none;
   background:#08090f;
   color:var(--text);
-  font-size:20px;font-weight:700;
-  letter-spacing:.22em;text-align:center;
+  font-family:var(--mono);
+  font-size:18px;font-weight:700;
+  letter-spacing:.18em;text-align:center;
   transition:border-color .15s,box-shadow .15s;
 }
 .field input:focus{
   border-color:var(--accent);
   box-shadow:0 0 0 3px var(--accent-glow);
 }
-.field input::placeholder{color:var(--muted);font-size:14px;letter-spacing:.1em}
+.field input::placeholder{
+  color:var(--muted);font-size:13px;letter-spacing:.08em;
+  font-weight:600;
+}
 .btn-primary{
   width:100%;padding:15px;
   border-radius:var(--r);
   background:var(--accent);
   color:#fff;
+  font-family:var(--sans);
   font-size:15px;font-weight:700;letter-spacing:.06em;
-  transition:opacity .15s,transform .15s;
+  transition:opacity .15s,transform .12s;
   margin-top:4px;
+  box-shadow:0 8px 24px rgba(255,53,32,0.3);
 }
 .btn-primary:active{transform:scale(.97);opacity:.88}
-.btn-primary:disabled{opacity:.4}
+.btn-primary:disabled{opacity:.4;pointer-events:none}
 .form-err{
   min-height:18px;
   font-size:12px;font-weight:600;
   color:var(--danger);text-align:center;
-  margin-top:6px;
+  margin-top:8px;
 }
-
-/* maintenance */
-.maint-link{
-  display:block;width:100%;margin-top:22px;padding:13px;
-  border-radius:var(--r);border:1px solid rgba(255,53,32,.3);
-  color:var(--accent-soft);
-  text-align:center;text-decoration:none;
-  font-weight:700;font-size:14px;
-  transition:background .15s;
-}
-.maint-link:hover{background:rgba(255,53,32,.08)}
 
 /* ── APP SHELL ── */
 .shell{
-  width:min(100%,780px);
+  width:min(100%,520px);
   margin:0 auto;
-  padding:max(18px,env(safe-area-inset-top)) 15px max(36px,env(safe-area-inset-bottom));
+  padding:
+    max(14px,env(safe-area-inset-top))
+    max(14px,env(safe-area-inset-left))
+    max(90px,calc(env(safe-area-inset-bottom) + 76px))
+    max(14px,env(safe-area-inset-right));
+}
+
+/* safe area bar */
+body::before{
+  content:"";
+  position:fixed;inset:0 0 auto;
+  height:env(safe-area-inset-top,0px);
+  z-index:11;background:var(--bg);
 }
 
 /* topbar */
 .topbar{
+  position:sticky;
+  top:env(safe-area-inset-top,0px);
+  z-index:10;
+  background:rgba(7,8,13,0.92);
+  backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--line);
   display:flex;align-items:center;justify-content:space-between;
-  margin-bottom:20px;
+  padding:12px 0;
+  margin:0 calc(-1 * max(14px,env(safe-area-inset-left)))
+        0 calc(-1 * max(14px,env(safe-area-inset-right)));
+  padding-left:max(14px,env(safe-area-inset-left));
+  padding-right:max(14px,env(safe-area-inset-right));
 }
-.topbar .logo-mark{width:40px;height:40px;border-radius:11px;font-size:17px}
-.topbar .logo-text strong{font-size:16px}
-.topbar .logo-text span{font-size:10px}
-.pill{
+.topbar .brand-mark{width:36px;height:36px;border-radius:10px;font-size:11px}
+.topbar .brand-text strong{font-size:16px}
+.topbar .brand-text span{font-size:10px}
+
+.conn-pill{
   display:flex;align-items:center;gap:6px;
-  padding:7px 11px;
-  border:1px solid rgba(0,219,168,.18);
+  padding:6px 11px;
+  border:1px solid rgba(255,61,106,.2);
   border-radius:999px;
-  background:var(--online-glow);
-  color:var(--online);
-  font-size:11px;font-weight:700;letter-spacing:.04em;
-}
-.pill .dot{
-  width:7px;height:7px;border-radius:50%;
-  background:var(--online);
-  box-shadow:0 0 10px var(--online);
-}
-.pill.off{
-  border-color:rgba(255,61,106,.18);
   background:rgba(255,61,106,.07);
   color:var(--danger);
+  font-family:var(--mono);
+  font-size:11px;font-weight:700;
+  transition:all .2s;
 }
-.pill.off .dot{background:var(--danger);box-shadow:none}
+.conn-pill.on{
+  border-color:rgba(0,219,168,.2);
+  background:var(--ok-glow);
+  color:var(--ok);
+}
+.conn-pill .dot{
+  width:7px;height:7px;border-radius:50%;
+  background:currentColor;
+  flex-shrink:0;
+}
+.conn-pill.on .dot{box-shadow:0 0 8px var(--ok)}
 
 /* hero */
 .hero{
   display:flex;align-items:center;justify-content:space-between;
-  padding:18px 20px;
+  padding:16px 18px;
   border:1px solid var(--line-hot);
   border-radius:var(--r-lg);
-  background:linear-gradient(120deg,rgba(255,53,32,.1) 0%,rgba(13,15,23,.9) 60%);
-  margin-bottom:18px;
+  background:linear-gradient(120deg,rgba(255,53,32,.1) 0%,rgba(13,15,23,.9) 65%);
+  margin-top:14px;margin-bottom:14px;
 }
-.hero .label{font-size:11px;font-weight:700;letter-spacing:.1em;color:var(--accent-soft);margin-bottom:4px}
-.hero h2{font-size:22px;font-weight:700;letter-spacing:-.01em}
-.refresh{
-  width:42px;height:42px;
-  border:1px solid var(--line);
-  border-radius:12px;
-  background:rgba(255,255,255,.04);
-  font-size:20px;
-  display:grid;place-items:center;
-  transition:transform .15s;
-}
-.refresh:active{transform:rotate(180deg)}
+.hero .kicker{font-size:10px;font-weight:700;letter-spacing:.12em;color:var(--accent-soft);margin-bottom:3px}
+.hero h2{font-size:20px;font-weight:700;letter-spacing:-.01em}
 
 /* tabs */
 .tabbar{
-  position:sticky;top:0;z-index:5;
-  display:grid;grid-template-columns:repeat(4,1fr);
+  display:grid;grid-template-columns:repeat(3,1fr);
   gap:3px;padding:4px;
   border:1px solid var(--line);
-  border-radius:15px;
-  background:rgba(7,8,13,.92);
-  backdrop-filter:blur(20px);
-  margin-bottom:16px;
+  border-radius:14px;
+  background:rgba(7,8,13,0.9);
+  margin-bottom:14px;
 }
-.tab{
-  min-height:40px;
+.tab-btn{
+  min-height:38px;
   border-radius:10px;
   color:var(--muted);
   font-size:12px;font-weight:700;letter-spacing:.04em;
   transition:color .15s,background .15s;
 }
-.tab.active{color:#fff;background:var(--accent)}
+.tab-btn.active{color:#fff;background:var(--accent)}
 
 /* panels */
-.panel{display:none;grid-gap:12px}
-.panel.active{display:grid}
-@media(min-width:600px){
-  .panel.active{grid-template-columns:repeat(2,1fr);align-items:start}
-  .panel.active .full{grid-column:1/-1}
+.tab-panel{display:none}
+.tab-panel.active{display:flex;flex-direction:column;gap:12px}
+
+/* section */
+.sec-title{
+  font-family:var(--mono);
+  font-size:10px;font-weight:700;letter-spacing:.12em;
+  color:var(--muted);
+  margin-bottom:8px;padding-bottom:6px;
+  border-bottom:1px solid var(--line);
 }
 
-/* control card */
+/* card */
 .cc{
-  padding:18px;
+  padding:16px 18px;
   border:1px solid var(--line);
   border-radius:var(--r-lg);
-  background:rgba(13,15,23,.88);
+  background:rgba(13,15,23,0.9);
 }
 .cc.hot{border-color:var(--line-hot)}
-.cc-head{
-  display:flex;align-items:flex-start;justify-content:space-between;
-  gap:12px;margin-bottom:16px;
-}
-.cc-head .kicker{
-  font-size:10px;font-weight:700;letter-spacing:.12em;
-  color:var(--accent-soft);margin-bottom:3px;
-}
-.cc-head h3{font-size:17px;font-weight:700;letter-spacing:-.01em}
 
-/* switch */
-.sw{position:relative;width:50px;height:28px;flex-shrink:0}
-.sw input{position:absolute;opacity:0;pointer-events:none}
-.sw span{
-  position:absolute;inset:0;
-  border:1px solid var(--line);border-radius:999px;
-  background:#09090f;transition:.18s ease;
+/* row */
+.row{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:12px 0;gap:12px;
+  min-height:46px;
 }
-.sw span::after{
+.row+.row{border-top:1px solid var(--line)}
+.row-label{
+  font-size:14px;font-weight:600;color:var(--text);
+  flex:1;min-width:0;
+}
+.row-label small{
+  display:block;font-size:11px;color:var(--muted);
+  font-weight:400;margin-top:2px;
+  font-family:var(--mono);
+}
+
+/* toggle */
+.sw{position:relative;width:48px;height:27px;flex-shrink:0}
+.sw input{position:absolute;opacity:0;width:0;height:0}
+.sw-track{
+  position:absolute;inset:0;
+  border-radius:999px;
+  border:1px solid var(--line);
+  background:#09090f;
+  cursor:pointer;
+  transition:.18s ease;
+}
+.sw-track::after{
   content:"";position:absolute;
-  width:20px;height:20px;top:3px;left:3px;
+  width:21px;height:21px;top:2px;left:2px;
   border-radius:50%;background:#3a3f52;
   transition:.18s ease;
 }
-.sw input:checked+span{border-color:var(--accent);background:rgba(255,53,32,.2)}
-.sw input:checked+span::after{transform:translateX(22px);background:var(--accent)}
-.sw input:focus-visible+span{outline:2px solid var(--accent-soft);outline-offset:2px}
-
-/* option grid */
-.opt-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:7px}
-.row{
-  min-height:46px;
-  display:flex;align-items:center;justify-content:space-between;
-  gap:8px;padding:10px 11px;
-  border:1px solid var(--line);border-radius:11px;
-  background:rgba(255,255,255,.025);
-  font-size:12px;font-weight:600;color:#b0b8cc;
+.sw input:checked+.sw-track{
+  border-color:var(--accent);
+  background:rgba(255,53,32,.2);
 }
-.row input[type=checkbox]{
-  width:18px;height:18px;flex-shrink:0;
-  accent-color:var(--accent);
+.sw input:checked+.sw-track::after{
+  transform:translateX(21px);
+  background:var(--accent);
 }
 
-/* selects */
-.sel-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:14px}
-.sel-grid.w1{grid-template-columns:1fr}
-.sel-field{display:grid;gap:6px;font-size:11px;font-weight:700;letter-spacing:.04em;color:#8b93aa}
-.sel-field select{
-  width:100%;min-height:42px;padding:0 11px;
-  border:1px solid var(--line);border-radius:11px;outline:none;
-  background:#08090f;color:var(--text);
-  font:inherit;font-size:13px;font-weight:600;
-  transition:border-color .15s;
+/* slider */
+.slider-wrap{
+  display:flex;align-items:center;gap:10px;
+  flex:1;min-width:0;
 }
-.sel-field select:focus{border-color:var(--accent)}
-
-/* range */
-.rg{margin-top:17px}
-.rg-head{
-  display:flex;justify-content:space-between;
-  margin-bottom:9px;
-  font-size:12px;font-weight:700;color:#8b93aa;letter-spacing:.04em;
+.slider-val{
+  font-family:var(--mono);
+  font-size:12px;font-weight:700;
+  color:var(--accent-soft);
+  min-width:38px;text-align:right;
 }
-.rg-head output{color:var(--accent-soft);font-variant-numeric:tabular-nums}
 input[type=range]{
-  width:100%;height:4px;
-  border-radius:999px;outline:none;
-  accent-color:var(--accent);
+  -webkit-appearance:none;appearance:none;
+  flex:1;height:4px;border-radius:4px;
+  background:rgba(255,255,255,.1);
+  outline:none;cursor:pointer;
+}
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;
+  width:18px;height:18px;border-radius:50%;
+  background:var(--accent);
+  box-shadow:0 0 8px rgba(255,53,32,.5);
 }
 
-/* danger */
-.danger-row{
-  display:flex;align-items:center;justify-content:space-between;
-  gap:16px;
+/* select */
+select{
+  background:#0a0b12;
+  border:1px solid var(--line);
+  color:var(--text);
+  font-family:var(--mono);
+  font-size:12px;font-weight:600;
+  padding:7px 10px;
+  border-radius:8px;
+  outline:none;cursor:pointer;
+  flex-shrink:0;max-width:130px;
 }
+select:focus{border-color:var(--accent)}
+
+/* apply bar */
+.apply-bar{
+  position:fixed;
+  bottom:max(16px,env(safe-area-inset-bottom,16px));
+  left:max(14px,env(safe-area-inset-left,14px));
+  right:max(14px,env(safe-area-inset-right,14px));
+  z-index:10;
+}
+.apply-btn{
+  width:100%;padding:15px;
+  border-radius:var(--r);
+  background:var(--accent);
+  color:#fff;
+  font-family:var(--mono);
+  font-size:13px;font-weight:700;letter-spacing:.08em;
+  border:none;
+  box-shadow:0 8px 28px rgba(255,53,32,0.35);
+  transition:opacity .15s,transform .1s,background .2s;
+  display:flex;align-items:center;justify-content:center;gap:8px;
+}
+.apply-btn:active{transform:scale(.98);opacity:.85}
+.apply-btn.ok-state{background:var(--ok);box-shadow:0 8px 28px rgba(0,219,168,0.3)}
+.apply-btn:disabled{opacity:.5;pointer-events:none}
+
+/* toast */
+#toast{
+  position:fixed;
+  top:calc(env(safe-area-inset-top,0px) + 62px);
+  left:50%;
+  transform:translateX(-50%) translateY(-10px);
+  background:var(--surface2);
+  border:1px solid var(--line);
+  color:var(--text);
+  font-family:var(--mono);
+  font-size:12px;font-weight:600;
+  padding:8px 18px;border-radius:20px;
+  opacity:0;pointer-events:none;
+  transition:opacity .2s,transform .2s;
+  white-space:nowrap;z-index:20;
+}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+#toast.err{border-color:var(--danger);color:var(--danger)}
+
+/* reset btn */
 .btn-danger{
-  padding:11px 16px;
+  padding:9px 14px;
   border:1px solid rgba(255,61,106,.3);
-  border-radius:11px;
+  border-radius:10px;
   background:rgba(255,61,106,.07);
   color:#ffaabb;
-  font-size:13px;font-weight:700;
+  font-family:var(--mono);
+  font-size:12px;font-weight:700;letter-spacing:.04em;
   transition:background .15s;
 }
 .btn-danger:hover{background:rgba(255,61,106,.15)}
-
-/* toast */
-.toast{
-  position:fixed;left:50%;bottom:max(22px,env(safe-area-inset-bottom));
-  z-index:20;max-width:calc(100% - 28px);
-  padding:11px 16px;
-  border:1px solid var(--line);border-radius:12px;
-  background:#141720;
-  box-shadow:0 18px 50px rgba(0,0,0,.4);
-  font-size:13px;font-weight:700;
-  opacity:0;pointer-events:none;
-  transform:translate(-50%,14px);
-  transition:.18s ease;
-}
-.toast.show{opacity:1;transform:translate(-50%,0)}
-.toast.err{border-color:rgba(255,61,106,.4);color:#ffaabb}
-
-@media(max-width:380px){
-  .opt-grid,.sel-grid{grid-template-columns:1fr}
-  .pill b{display:none}
-}
-@media(prefers-reduced-motion:reduce){
-  *,*::before,*::after{transition-duration:.01ms!important}
-}
 </style>
 </head>
 <body>
 
-<!-- MAINTENANCE -->
-<section class="screen-center" id="maintenanceScreen" hidden>
-  <div class="card">
-    <div class="logo">
-      <div class="logo-mark">PF</div>
-      <div class="logo-text">
-        <strong>ProfewFree</strong>
-        <span>Atualização</span>
-      </div>
-    </div>
-    <h1>Voltamos em breve</h1>
-    <p class="sub">O painel está temporariamente offline enquanto aplicamos uma atualização.</p>
-    <a class="maint-link" id="discordLink" href="#" target="_blank" rel="noopener" hidden>Acompanhar no Discord →</a>
-  </div>
-</section>
-
-<!-- LOGIN -->
-<section class="screen-center" id="pairScreen">
-  <div class="card">
-    <div class="logo">
-      <div class="logo-mark">PF</div>
-      <div class="logo-text">
-        <strong>ProfewFree</strong>
-        <span>Free Fire · Remote</span>
+<!-- ── LOGIN ── -->
+<section class="screen" id="loginScreen">
+  <div class="login-card">
+    <div class="brand">
+      <div class="brand-mark">D3S</div>
+      <div class="brand-text">
+        <strong>D3stroyer</strong>
+        <span>FREE FIRE · REMOTE</span>
       </div>
     </div>
     <h1>Acesse o painel</h1>
     <p class="sub">Cole o token gerado no painel administrativo para conectar este dispositivo.</p>
-    <form id="pairForm">
+    <form id="loginForm">
       <div class="field">
-        <label for="tokenInput">Token de acesso</label>
-        <input id="tokenInput" name="token" type="text" inputmode="text"
-               autocomplete="one-time-code" maxlength="128"
+        <label for="tokenInput">TOKEN DE ACESSO</label>
+        <input id="tokenInput" type="text" inputmode="text"
+               autocomplete="off" maxlength="128"
                placeholder="COLE SEU TOKEN" required>
       </div>
-      <button class="btn-primary" type="submit">Entrar no painel</button>
-      <p class="form-err" id="pairError" role="alert"></p>
+      <button class="btn-primary" type="submit" id="loginBtn">Entrar no painel</button>
+      <p class="form-err" id="loginError" role="alert"></p>
     </form>
   </div>
 </section>
 
-<!-- APP -->
-<div class="shell" id="appShell" hidden>
-  <header class="topbar">
-    <div class="logo">
-      <div class="logo-mark">PF</div>
-      <div class="logo-text">
-        <strong>ProfewFree</strong>
-        <span>Free Fire · Remote</span>
+<!-- ── APP ── -->
+<div hidden id="appShell">
+  <div class="shell">
+
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">D3S</div>
+        <div class="brand-text">
+          <strong>D3stroyer</strong>
+          <span>FREE FIRE · REMOTE</span>
+        </div>
+      </div>
+      <div class="conn-pill" id="connPill">
+        <span class="dot"></span>
+        <span id="connText">Offline</span>
+      </div>
+    </header>
+
+    <div class="hero">
+      <div>
+        <p class="kicker">DISPOSITIVO CONECTADO</p>
+        <h2 id="deviceName">D3stroyer Client</h2>
       </div>
     </div>
-    <div class="pill off" id="connPill">
-      <span class="dot"></span>
-      <b id="connText">Offline</b>
-    </div>
-  </header>
 
-  <section class="hero">
-    <div>
-      <p class="label">DISPOSITIVO CONECTADO</p>
-      <h2 id="deviceName">Carregando...</h2>
-    </div>
-    <button class="refresh" id="refreshBtn" aria-label="Atualizar">↻</button>
-  </section>
+    <nav class="tabbar">
+      <button class="tab-btn active" data-tab="aim">Aimbot</button>
+      <button class="tab-btn" data-tab="vis">Visuais</button>
+      <button class="tab-btn" data-tab="sys">Sistema</button>
+    </nav>
 
-  <nav class="tabbar" aria-label="Menu">
-    <button class="tab active" data-tab="aimbot">Aimbot</button>
-    <button class="tab" data-tab="visuals">Visuals</button>
-    <button class="tab" data-tab="misc">Misc</button>
-    <button class="tab" data-tab="conta">Conta</button>
-  </nav>
+    <!-- AIMBOT -->
+    <div class="tab-panel active" id="tab-aim">
 
-  <!-- AIMBOT -->
-  <section class="panel active full" id="tab-aimbot">
-    <article class="cc hot full">
-      <div class="cc-head">
-        <div><p class="kicker">COMBATE</p><h3>Aimbot</h3></div>
-        <label class="sw" title="Ativar aimbot">
-          <input type="checkbox" data-feature="aimbotEnabled">
-          <span></span>
-        </label>
+      <div>
+        <div class="sec-title">CONFIGURAÇÕES PRINCIPAIS</div>
+        <div class="cc hot">
+          <div class="row">
+            <div class="row-label">Aimbot<small>Mira automática</small></div>
+            <label class="sw"><input type="checkbox" id="aimbotEnabled"><span class="sw-track"></span></label>
+          </div>
+          <div class="row">
+            <div class="row-label">Pull automático</div>
+            <label class="sw"><input type="checkbox" id="aimbotPull"><span class="sw-track"></span></label>
+          </div>
+          <div class="row">
+            <div class="row-label">Aim Lock 2x</div>
+            <label class="sw"><input type="checkbox" id="aimLock2x"><span class="sw-track"></span></label>
+          </div>
+          <div class="row">
+            <div class="row-label">No Recoil<small>Sem recuo</small></div>
+            <label class="sw"><input type="checkbox" id="noRecoil"><span class="sw-track"></span></label>
+          </div>
+          <div class="row">
+            <div class="row-label">Visible Check</div>
+            <label class="sw"><input type="checkbox" id="visibleCheck"><span class="sw-track"></span></label>
+          </div>
+          <div class="row">
+            <div class="row-label">Pull Up</div>
+            <label class="sw"><input type="checkbox" id="pullUp"><span class="sw-track"></span></label>
+          </div>
+          <div class="row">
+            <div class="row-label">Ignorar Bots</div>
+            <label class="sw"><input type="checkbox" id="ignoreBots"><span class="sw-track"></span></label>
+          </div>
+          <div class="row">
+            <div class="row-label">Ignorar Abatidos</div>
+            <label class="sw"><input type="checkbox" id="ignoreKnocked"><span class="sw-track"></span></label>
+          </div>
+          <div class="row">
+            <div class="row-label">Mostrar FOV</div>
+            <label class="sw"><input type="checkbox" id="showAimbotFov"><span class="sw-track"></span></label>
+          </div>
+        </div>
       </div>
-      <div class="opt-grid">
-        <label class="row"><span>Auto Headshot</span><input type="checkbox" data-feature="autoHeadshot"></label>
-        <label class="row"><span>No Recoil</span><input type="checkbox" data-feature="noRecoil"></label>
-        <label class="row"><span>Bone Prediction</span><input type="checkbox" data-feature="bonePrediction"></label>
-        <label class="row"><span>Visible Check</span><input type="checkbox" data-feature="visibleCheck"></label>
-        <label class="row"><span>Ignore Knocked</span><input type="checkbox" data-feature="ignoreKnocked"></label>
-        <label class="row"><span>Ignore Bots</span><input type="checkbox" data-feature="ignoreBots"></label>
-      </div>
-      <div class="sel-grid">
-        <label class="sel-field"><span>Target Bone</span>
-          <select data-config="aimbotTarget">
-            <option value="0">Head</option>
-            <option value="1">Neck</option>
-            <option value="2">Chest</option>
-            <option value="3">Auto</option>
-          </select>
-        </label>
-        <label class="sel-field"><span>Modo</span>
-          <select data-config="aimbotMode">
-            <option value="0">Safe</option>
-            <option value="1">Rage</option>
-          </select>
-        </label>
-      </div>
-      <div class="rg">
-        <div class="rg-head"><span>Campo de Visão (FOV)</span><output id="v-aimbotFov">90°</output></div>
-        <input type="range" data-config="aimbotFov" data-suffix="°" min="10" max="360" step="1" value="90">
-      </div>
-      <div class="rg">
-        <div class="rg-head"><span>Suavidade (Smooth)</span><output id="v-aimbotSmooth">5</output></div>
-        <input type="range" data-config="aimbotSmooth" min="1" max="20" step="1" value="5">
-      </div>
-      <div class="rg">
-        <div class="rg-head"><span>Distância Máxima</span><output id="v-snapDistance">200 m</output></div>
-        <input type="range" data-config="snapDistance" data-suffix=" m" min="10" max="400" step="5" value="200">
-      </div>
-    </article>
-  </section>
 
-  <!-- VISUALS -->
-  <section class="panel" id="tab-visuals">
-    <article class="cc hot full">
-      <div class="cc-head">
-        <div><p class="kicker">OVERLAY</p><h3>ESP</h3></div>
+      <div>
+        <div class="sec-title">TIPO E ALVO</div>
+        <div class="cc">
+          <div class="row">
+            <div class="row-label">Tipo</div>
+            <select id="aimbotType">
+              <option value="safe">Safe</option>
+              <option value="rage">Rage</option>
+            </select>
+          </div>
+          <div class="row">
+            <div class="row-label">Alvo</div>
+            <select id="aimbotTarget">
+              <option value="neck">Pescoço</option>
+              <option value="chest0">Peito 0</option>
+              <option value="chest1">Peito 1</option>
+              <option value="chest2">Peito 2</option>
+              <option value="chest3">Peito 3</option>
+              <option value="chest4">Peito 4</option>
+              <option value="random">Aleatório</option>
+            </select>
+          </div>
+        </div>
       </div>
-      <div class="opt-grid">
-        <label class="row"><span>Enemies</span><input type="checkbox" data-feature="espEnemies"></label>
-        <label class="row"><span>Box</span><input type="checkbox" data-feature="espBox"></label>
-        <label class="row"><span>Skeleton</span><input type="checkbox" data-feature="espSkeleton"></label>
-        <label class="row"><span>Health Bar</span><input type="checkbox" data-feature="espHealthBar"></label>
-        <label class="row"><span>Name</span><input type="checkbox" data-feature="espName"></label>
-        <label class="row"><span>Distance</span><input type="checkbox" data-feature="espDistance"></label>
-        <label class="row"><span>Weapon</span><input type="checkbox" data-feature="espWeapon"></label>
-        <label class="row"><span>Snap Lines</span><input type="checkbox" data-feature="espSnapLines"></label>
-      </div>
-      <div class="sel-grid">
-        <label class="sel-field"><span>Box Style</span>
-          <select data-config="espBoxStyle">
-            <option value="0">None</option><option value="1">Full</option>
-            <option value="2">Corner</option><option value="3">Filled</option>
-          </select>
-        </label>
-        <label class="sel-field"><span>Health Bar</span>
-          <select data-config="espHealthBarStyle">
-            <option value="0">None</option><option value="1">Left</option>
-            <option value="2">Right</option><option value="3">Top</option>
-            <option value="4">Bottom</option><option value="5">Text</option>
-          </select>
-        </label>
-      </div>
-      <div class="rg">
-        <div class="rg-head"><span>Render Distance</span><output id="v-espRenderDistance">140 m</output></div>
-        <input type="range" data-config="espRenderDistance" data-suffix=" m" min="0" max="400" step="5" value="140">
-      </div>
-      <div class="rg">
-        <div class="rg-head"><span>Text Size</span><output id="v-espTextSize">14</output></div>
-        <input type="range" data-config="espTextSize" min="8" max="24" step="0.5" value="14">
-      </div>
-      <div class="rg">
-        <div class="rg-head"><span>Thickness</span><output id="v-espThickness">1</output></div>
-        <input type="range" data-config="espThickness" min="0.5" max="4" step="0.1" value="1">
-      </div>
-    </article>
 
-    <article class="cc">
-      <div class="cc-head">
-        <div><p class="kicker">MATERIAL</p><h3>Chams</h3></div>
-        <label class="sw">
-          <input type="checkbox" data-feature="chamsEnabled">
-          <span></span>
-        </label>
+      <div>
+        <div class="sec-title">AJUSTES</div>
+        <div class="cc">
+          <div class="row">
+            <div class="row-label">FOV</div>
+            <div class="slider-wrap">
+              <input type="range" id="aimbotFov" min="1" max="360" value="360">
+              <span class="slider-val" id="aimbotFov-v">360</span>
+            </div>
+          </div>
+          <div class="row">
+            <div class="row-label">Distância máx.</div>
+            <div class="slider-wrap">
+              <input type="range" id="aimbotMaxDistance" min="1" max="500" value="200">
+              <span class="slider-val" id="aimbotMaxDistance-v">200</span>
+            </div>
+          </div>
+          <div class="row">
+            <div class="row-label">Controle de Recuo<small>%</small></div>
+            <div class="slider-wrap">
+              <input type="range" id="recoilControl" min="0" max="100" value="100">
+              <span class="slider-val" id="recoilControl-v">100</span>
+            </div>
+          </div>
+          <div class="row">
+            <div class="row-label">Delay (ms)</div>
+            <div class="slider-wrap">
+              <input type="range" id="aimbotDelay" min="0" max="500" value="0">
+              <span class="slider-val" id="aimbotDelay-v">0</span>
+            </div>
+          </div>
+        </div>
       </div>
-      <label class="row" style="margin-top:4px">
-        <span>Aggressive Mode</span>
-        <input type="checkbox" data-feature="chamsAggressive">
-      </label>
-    </article>
-  </section>
 
-  <!-- MISC -->
-  <section class="panel" id="tab-misc">
-    <article class="cc hot full">
-      <div class="cc-head">
-        <div><p class="kicker">GAMEPLAY</p><h3>Extras</h3></div>
+      <div>
+        <div class="sec-title">SILENT AIM</div>
+        <div class="cc">
+          <div class="row">
+            <div class="row-label">Silent Aimbot</div>
+            <label class="sw"><input type="checkbox" id="silentEnabled"><span class="sw-track"></span></label>
+          </div>
+          <div class="row">
+            <div class="row-label">FOV Silent</div>
+            <div class="slider-wrap">
+              <input type="range" id="silentFov" min="1" max="360" value="90">
+              <span class="slider-val" id="silentFov-v">90</span>
+            </div>
+          </div>
+          <div class="row">
+            <div class="row-label">Distância Silent</div>
+            <div class="slider-wrap">
+              <input type="range" id="silentMaxDistance" min="1" max="500" value="200">
+              <span class="slider-val" id="silentMaxDistance-v">200</span>
+            </div>
+          </div>
+        </div>
       </div>
-      <div class="opt-grid">
-        <label class="row"><span>Speed Hack</span><input type="checkbox" data-feature="speedHack"></label>
-        <label class="row"><span>No Grass</span><input type="checkbox" data-feature="noGrass"></label>
-        <label class="row"><span>Wide FOV</span><input type="checkbox" data-feature="wideFov"></label>
-        <label class="row"><span>Anti-AFK</span><input type="checkbox" data-feature="antiAfk"></label>
-      </div>
-      <div class="rg">
-        <div class="rg-head"><span>Speed Multiplier</span><output id="v-speedMultiplier">120%</output></div>
-        <input type="range" data-config="speedMultiplier" data-suffix="%" min="100" max="300" step="5" value="120">
-      </div>
-    </article>
-    <article class="cc">
-      <div class="cc-head">
-        <div><p class="kicker">PRIVACIDADE</p><h3>Stream</h3></div>
-        <label class="sw">
-          <input type="checkbox" data-feature="streamMode">
-          <span></span>
-        </label>
-      </div>
-      <div class="rg" style="margin-top:0">
-        <div class="rg-head"><span>Frame Rate</span><output id="v-frameRate">60 FPS</output></div>
-        <input type="range" data-config="frameRate" data-suffix=" FPS" min="30" max="240" step="1" value="60">
-      </div>
-    </article>
-  </section>
 
-  <!-- CONTA -->
-  <section class="panel" id="tab-conta">
-    <article class="cc full">
-      <div class="cc-head"><div><p class="kicker">SESSÃO</p><h3>Desconectar</h3></div></div>
-      <div class="danger-row">
-        <p style="color:var(--muted);font-size:13px;line-height:1.5">Remove o acesso deste dispositivo ao painel.</p>
-        <button class="btn-danger" id="logoutBtn">Encerrar acesso</button>
+      <div>
+        <div class="sec-title">EXTRAS</div>
+        <div class="cc">
+          <div class="row">
+            <div class="row-label">No Fire Delay<small>Sem atraso de disparo</small></div>
+            <label class="sw"><input type="checkbox" id="noFireDelay"><span class="sw-track"></span></label>
+          </div>
+          <div class="row">
+            <div class="row-label">Weapon Attributes</div>
+            <label class="sw"><input type="checkbox" id="weaponAttributes"><span class="sw-track"></span></label>
+          </div>
+          <div class="row">
+            <div class="row-label">Nível Attributes</div>
+            <div class="slider-wrap">
+              <input type="range" id="weaponAttributesLevel" min="1" max="5" value="1">
+              <span class="slider-val" id="weaponAttributesLevel-v">1</span>
+            </div>
+          </div>
+        </div>
       </div>
-    </article>
-  </section>
+
+    </div><!-- /aim -->
+
+    <!-- VISUAIS -->
+    <div class="tab-panel" id="tab-vis">
+
+      <div>
+        <div class="sec-title">ESP</div>
+        <div class="cc hot">
+          <div class="row">
+            <div class="row-label">ESP Ativo</div>
+            <label class="sw"><input type="checkbox" id="espEnabled"><span class="sw-track"></span></label>
+          </div>
+          <div class="row">
+            <div class="row-label">Watermark</div>
+            <label class="sw"><input type="checkbox" id="espWatermark"><span class="sw-track"></span></label>
+          </div>
+          <div class="row">
+            <div class="row-label">Inimigos</div>
+            <label class="sw"><input type="checkbox" id="espEnemies"><span class="sw-track"></span></label>
+          </div>
+          <div class="row">
+            <div class="row-label">Arma</div>
+            <label class="sw"><input type="checkbox" id="espWeapon"><span class="sw-track"></span></label>
+          </div>
+          <div class="row">
+            <div class="row-label">Snap Lines</div>
+            <label class="sw"><input type="checkbox" id="espSnapLines"><span class="sw-track"></span></label>
+          </div>
+          <div class="row">
+            <div class="row-label">Barra de Vida</div>
+            <label class="sw"><input type="checkbox" id="espHealthBar"><span class="sw-track"></span></label>
+          </div>
+          <div class="row">
+            <div class="row-label">Box</div>
+            <label class="sw"><input type="checkbox" id="espBox"><span class="sw-track"></span></label>
+          </div>
+          <div class="row">
+            <div class="row-label">Box Preenchida</div>
+            <label class="sw"><input type="checkbox" id="espBoxFilled"><span class="sw-track"></span></label>
+          </div>
+          <div class="row">
+            <div class="row-label">Nome</div>
+            <label class="sw"><input type="checkbox" id="espName"><span class="sw-track"></span></label>
+          </div>
+          <div class="row">
+            <div class="row-label">Distância</div>
+            <label class="sw"><input type="checkbox" id="espDistance"><span class="sw-track"></span></label>
+          </div>
+          <div class="row">
+            <div class="row-label">Esqueleto</div>
+            <label class="sw"><input type="checkbox" id="espSkeleton"><span class="sw-track"></span></label>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="sec-title">ESTILOS ESP</div>
+        <div class="cc">
+          <div class="row">
+            <div class="row-label">Estilo Arma</div>
+            <select id="espWeaponStyle">
+              <option value="none">Nenhum</option>
+              <option value="text">Texto</option>
+              <option value="icon">Ícone</option>
+              <option value="both">Ambos</option>
+            </select>
+          </div>
+          <div class="row">
+            <div class="row-label">Snap Lines Pos.</div>
+            <select id="espSnapLinesPosition">
+              <option value="none">Nenhum</option>
+              <option value="top">Topo</option>
+              <option value="bottom">Base</option>
+            </select>
+          </div>
+          <div class="row">
+            <div class="row-label">Estilo Vida</div>
+            <select id="espHealthBarStyle">
+              <option value="none">Nenhum</option>
+              <option value="left">Esquerda</option>
+              <option value="right">Direita</option>
+              <option value="top">Topo</option>
+              <option value="bottom">Base</option>
+              <option value="text">Texto</option>
+            </select>
+          </div>
+          <div class="row">
+            <div class="row-label">Estilo Box</div>
+            <select id="espBoxStyle">
+              <option value="none">Nenhum</option>
+              <option value="full">Completa</option>
+              <option value="cornered">Cantos</option>
+              <option value="filled">Preenchida</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="sec-title">AJUSTES VISUAIS</div>
+        <div class="cc">
+          <div class="row">
+            <div class="row-label">Distância render</div>
+            <div class="slider-wrap">
+              <input type="range" id="espRenderDistance" min="1" max="300" value="140">
+              <span class="slider-val" id="espRenderDistance-v">140</span>
+            </div>
+          </div>
+          <div class="row">
+            <div class="row-label">Tamanho texto</div>
+            <div class="slider-wrap">
+              <input type="range" id="espTextSize" min="8" max="30" value="15">
+              <span class="slider-val" id="espTextSize-v">15</span>
+            </div>
+          </div>
+          <div class="row">
+            <div class="row-label">Espessura</div>
+            <div class="slider-wrap">
+              <input type="range" id="espThickness" min="1" max="5" value="1">
+              <span class="slider-val" id="espThickness-v">1</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="sec-title">CHAMS</div>
+        <div class="cc">
+          <div class="row">
+            <div class="row-label">Chams<small>Destacar inimigos</small></div>
+            <label class="sw"><input type="checkbox" id="chamsEnabled"><span class="sw-track"></span></label>
+          </div>
+          <div class="row">
+            <div class="row-label">Chams Agressivo</div>
+            <label class="sw"><input type="checkbox" id="chamsAggressive"><span class="sw-track"></span></label>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /vis -->
+
+    <!-- SISTEMA -->
+    <div class="tab-panel" id="tab-sys">
+
+      <div>
+        <div class="sec-title">SISTEMA</div>
+        <div class="cc">
+          <div class="row">
+            <div class="row-label">Stream Mode<small>Oculta overlay em capturas</small></div>
+            <label class="sw"><input type="checkbox" id="streamMode"><span class="sw-track"></span></label>
+          </div>
+          <div class="row">
+            <div class="row-label">Frame Rate</div>
+            <div class="slider-wrap">
+              <input type="range" id="frameRate" min="30" max="360" value="240">
+              <span class="slider-val" id="frameRate-v">240</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="sec-title">CONEXÃO</div>
+        <div class="cc">
+          <div class="row">
+            <div class="row-label">Servidor<small id="server-url-txt">—</small></div>
+          </div>
+          <div class="row">
+            <div class="row-label">Último sync<small id="last-sync">—</small></div>
+          </div>
+          <div class="row">
+            <div class="row-label">Envios bem-sucedidos<small id="ok-count">0</small></div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="sec-title">AÇÕES</div>
+        <div class="cc">
+          <div class="row">
+            <div class="row-label">Resetar tudo para padrão</div>
+            <button class="btn-danger" id="resetBtn">RESET</button>
+          </div>
+          <div class="row">
+            <div class="row-label">Sair do painel</div>
+            <button class="btn-danger" id="logoutBtn">SAIR</button>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /sys -->
+
+  </div><!-- /shell -->
+</div><!-- /appShell -->
+
+<div class="apply-bar" id="applyBar" hidden>
+  <button class="apply-btn" id="applyBtn">▶ APLICAR</button>
 </div>
 
-<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div id="toast"></div>
 
 <script>
 'use strict';
 
-// ── Demo mode: substitui fetch real por mock localStorage ──────────────────
-const DEMO = true; // trocar para false em produção com server.js rodando
+const SERVER = window.location.origin;
+let okCount = 0;
+let toastTimer;
 
-const mockDB = {
-  maintenanceMode: false,
-  discordUrl: '',
-  clientName: 'Player Demo',
-  agentOnline: true,
-  features: {
-    aimbotEnabled:false,autoHeadshot:false,noRecoil:false,bonePrediction:false,
-    visibleCheck:false,ignoreKnocked:false,ignoreBots:false,
-    espEnemies:false,espBox:false,espSkeleton:false,espHealthBar:false,
-    espName:false,espDistance:false,espWeapon:false,espSnapLines:false,
-    chamsEnabled:false,chamsAggressive:false,
-    speedHack:false,noGrass:false,wideFov:false,antiAfk:false,streamMode:false,
-  },
-  config: {
-    aimbotTarget:0,aimbotMode:0,aimbotFov:90,aimbotSmooth:5,snapDistance:200,
-    espBoxStyle:1,espHealthBarStyle:1,espRenderDistance:140,espTextSize:14,espThickness:1,
-    speedMultiplier:120,frameRate:60,
-  }
+// ── defaults ──────────────────────────────────────────────────────
+const DEFAULTS = {
+  aimbotEnabled:false, aimbotPull:false, aimLock2x:false,
+  noRecoil:false, visibleCheck:false, pullUp:false,
+  ignoreBots:false, ignoreKnocked:false, showAimbotFov:false,
+  aimbotType:'safe', aimbotTarget:'neck',
+  aimbotFov:360, aimbotMaxDistance:200, recoilControl:100, aimbotDelay:0,
+  silentEnabled:false, silentFov:90, silentMaxDistance:200,
+  noFireDelay:false, weaponAttributes:false, weaponAttributesLevel:1,
+  espEnabled:false, espWatermark:false, espEnemies:false,
+  espWeapon:false, espSnapLines:false, espHealthBar:false,
+  espBox:false, espBoxFilled:false, espName:false,
+  espDistance:false, espSkeleton:false,
+  espWeaponStyle:'none', espSnapLinesPosition:'none',
+  espHealthBarStyle:'none', espBoxStyle:'none',
+  espRenderDistance:140, espTextSize:15, espThickness:1,
+  chamsEnabled:false, chamsAggressive:false,
+  streamMode:false, frameRate:240
 };
 
-async function api(url, opts={}) {
-  if (!DEMO) {
-    const r = await fetch(url, {
-      credentials:'same-origin',
-      headers:{'Content-Type':'application/json',...(opts.headers||{})},
-      ...opts
-    });
-    let d={};try{d=await r.json()}catch(_){}
-    if(!r.ok){const e=new Error(d.error||'Erro ao conectar.');e.status=r.status;throw e;}
-    return d;
-  }
+// ── auth (token salvo em sessionStorage) ─────────────────────────
+function getToken() { try { return sessionStorage.getItem('d3s_token') || ''; } catch(_){return '';} }
+function saveToken(t) { try { sessionStorage.setItem('d3s_token', t); } catch(_){} }
+function clearToken() { try { sessionStorage.removeItem('d3s_token'); } catch(_){} }
 
-  // mock
-  const body = opts.body ? JSON.parse(opts.body) : {};
-  const path = url.split('?')[0];
-
-  if (path === '/api/app-status') return { maintenanceMode: mockDB.maintenanceMode, discordUrl: mockDB.discordUrl };
-
-  if (path === '/api/login') {
-    const t = body.token?.toUpperCase();
-    if (!t || (t !== 'PROFEW-DEMO' && t !== 'PROFEW-TEST')) {
-      const e = new Error('Token inválido. Use PROFEW-DEMO para testar.'); e.status=401; throw e;
-    }
-    return { clientName: mockDB.clientName, agentOnline: mockDB.agentOnline, menuState: { features: mockDB.features, config: mockDB.config } };
-  }
-
-  if (path === '/api/status') return { clientName: mockDB.clientName, agentOnline: mockDB.agentOnline, menuState: { features: mockDB.features, config: mockDB.config } };
-
-  if (path.startsWith('/api/feature/')) {
-    const name = decodeURIComponent(path.split('/').pop());
-    if (name in mockDB.features) mockDB.features[name] = body.enabled;
-    return { ok: true };
-  }
-
-  if (path === '/api/config') {
-    for (const [k,v] of Object.entries(body)) if (k in mockDB.config) mockDB.config[k] = Number(v);
-    return { config: mockDB.config };
-  }
-
-  if (path === '/api/logout') return { ok: true };
-  return {};
+// ── estado dos controles ─────────────────────────────────────────
+function getState() {
+  const s = {};
+  document.querySelectorAll('input[type=checkbox][id]').forEach(el => { s[el.id] = el.checked; });
+  document.querySelectorAll('select[id]').forEach(el => { s[el.id] = el.value; });
+  document.querySelectorAll('input[type=range][id]').forEach(el => { s[el.id] = Number(el.value); });
+  s.schemaVersion = 1;
+  return s;
 }
 
-// ── DOM refs ──────────────────────────────────────────────────────────────────
-const pairScreen   = document.getElementById('pairScreen');
-const maintScreen  = document.getElementById('maintenanceScreen');
-const appShell     = document.getElementById('appShell');
-const pairForm     = document.getElementById('pairForm');
-const pairError    = document.getElementById('pairError');
-const toastEl      = document.getElementById('toast');
-const pending      = new Map();
-let toastTm=null, statusTm=null, appStatusTm=null, maintActive=false;
-
-document.addEventListener('DOMContentLoaded', init);
-
-async function init() {
-  bindTabs();
-  bindControls();
-  pairForm.addEventListener('submit', login);
-  document.getElementById('refreshBtn').addEventListener('click', ()=>refreshState(true));
-  document.getElementById('logoutBtn').addEventListener('click', logout);
-
-  await refreshAppStatus(true).catch(()=>{});
-  clearInterval(appStatusTm);
-  appStatusTm = setInterval(()=>refreshAppStatus(false).catch(()=>{}), 10000);
-  if (maintActive) return;
-
-  try { await refreshState(false); showDash(); }
-  catch(e) { if(e.status!==401) pairError.textContent=e.message; }
+function setState(data) {
+  Object.entries(data).forEach(([k, v]) => {
+    const el = document.getElementById(k);
+    if (!el) return;
+    if (el.type === 'checkbox') el.checked = !!v;
+    else if (el.type === 'range') { el.value = v; updateSlider(el); }
+    else el.value = v;
+  });
 }
 
-async function refreshAppStatus(initial) {
-  const d = await api('/api/app-status');
-  const was = maintActive;
-  maintActive = d.maintenanceMode===true;
-  if (maintActive) { showMaint(d.discordUrl); return; }
-  if (was && !initial) {
-    maintScreen.hidden=true;
-    try { await refreshState(false); showDash(); }
-    catch(e){ if(e.status!==401) pairError.textContent=e.message; }
-  }
+function updateSlider(el) {
+  const v = document.getElementById(el.id + '-v');
+  if (v) v.textContent = el.value;
 }
 
-function showMaint(url) {
-  clearInterval(statusTm); statusTm=null;
-  pairScreen.hidden=true; appShell.hidden=true; maintScreen.hidden=false;
-  const link = document.getElementById('discordLink');
-  try {
-    const p=new URL(url);
-    const ok=p.protocol==='https:'||p.protocol==='http:';
-    link.hidden=!ok;
-    if(ok) link.href=p.href;
-  } catch(_){ link.hidden=true; link.removeAttribute('href'); }
-}
+// ── sliders live ─────────────────────────────────────────────────
+document.querySelectorAll('input[type=range]').forEach(el => {
+  el.addEventListener('input', () => updateSlider(el));
+});
 
-async function login(e) {
-  e.preventDefault();
-  pairError.textContent='';
-  const btn = pairForm.querySelector('button');
-  btn.disabled=true;
-  try {
-    const token = document.getElementById('tokenInput').value.trim().toUpperCase();
-    const d = await api('/api/login',{method:'POST',body:JSON.stringify({token})});
-    applyStatus(d); showDash(); showToast('Dispositivo autorizado');
-  } catch(err){ pairError.textContent=err.message; }
-  finally{ btn.disabled=false; }
-}
+// ── tabs ─────────────────────────────────────────────────────────
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+  });
+});
 
-function showDash() {
-  if(maintActive) return;
-  maintScreen.hidden=true; pairScreen.hidden=true; appShell.hidden=false;
-  clearInterval(statusTm);
-  statusTm=setInterval(()=>refreshState(false), 3000);
-}
-
-async function refreshState(notify) {
-  try {
-    const d = await api('/api/status');
-    applyStatus(d);
-    if(notify) showToast('Estado atualizado');
-    return d;
-  } catch(err) {
-    if(err.status===401) showLogin();
-    else if(notify) showToast(err.message,true);
-    throw err;
-  }
-}
-
-function applyStatus(d) {
-  document.getElementById('deviceName').textContent = d.clientName || 'ProfewFree Client';
-  const online = Boolean(d.agentOnline);
+// ── status pill ──────────────────────────────────────────────────
+function setStatus(online) {
   const pill = document.getElementById('connPill');
-  document.getElementById('connText').textContent = online ? 'Online' : 'Offline';
-  pill.classList.toggle('off', !online);
-  applyState(d.menuState||{});
+  const txt  = document.getElementById('connText');
+  pill.classList.toggle('on', online);
+  txt.textContent = online ? 'Online' : 'Offline';
 }
 
-function applyState(ms) {
-  const feats = ms.features||{}, cfg = ms.config||{};
-  document.querySelectorAll('[data-feature]').forEach(el=>{
-    if(Object.prototype.hasOwnProperty.call(feats,el.dataset.feature))
-      el.checked=Boolean(feats[el.dataset.feature]);
-  });
-  document.querySelectorAll('[data-config]').forEach(el=>{
-    const k=el.dataset.config;
-    if(Object.prototype.hasOwnProperty.call(cfg,k)){ el.value=cfg[k]; updateOut(el); }
-  });
+// ── toast ────────────────────────────────────────────────────────
+function showToast(msg, isErr = false) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast' + (isErr ? ' err' : '');
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
 }
 
-function bindTabs() {
-  document.querySelectorAll('[data-tab]').forEach(btn=>{
-    btn.addEventListener('click',()=>{
-      document.querySelectorAll('[data-tab]').forEach(t=>t.classList.toggle('active',t===btn));
-      document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p.id===`tab-${btn.dataset.tab}`));
-    });
-  });
-}
-
-function bindControls() {
-  document.querySelectorAll('[data-feature]').forEach(el=>{
-    el.addEventListener('change', async()=>{
-      const prev=!el.checked;
-      try { await api(`/api/feature/${encodeURIComponent(el.dataset.feature)}`,{method:'POST',body:JSON.stringify({enabled:el.checked})}); }
-      catch(err){ el.checked=prev; onCtrlErr(err); }
-    });
-  });
-  document.querySelectorAll('[data-config]').forEach(el=>{
-    el.addEventListener(el.tagName==='SELECT'?'change':'input',()=>{
-      updateOut(el);
-      clearTimeout(pending.get(el.dataset.config));
-      pending.set(el.dataset.config, setTimeout(()=>saveCfg(el), el.tagName==='SELECT'?0:140));
-    });
-  });
-}
-
-async function saveCfg(el) {
-  const k=el.dataset.config;
-  try {
-    const r=await api('/api/config',{method:'POST',body:JSON.stringify({[k]:Number(el.value)})});
-    if(r.config&&Object.prototype.hasOwnProperty.call(r.config,k)){ el.value=r.config[k]; updateOut(el); }
-  } catch(err){ onCtrlErr(err); }
-}
-
-function updateOut(el) {
-  const o=document.getElementById(`v-${el.dataset.config}`);
-  if(o) o.textContent=`${Number(el.value)}${el.dataset.suffix||''}`;
-}
-
-async function logout() {
-  try { await api('/api/logout',{method:'POST'}); } catch(_){}
-  showLogin();
-}
-
+// ── screens ──────────────────────────────────────────────────────
 function showLogin() {
-  clearInterval(statusTm); statusTm=null;
-  appShell.hidden=true; maintScreen.hidden=true; pairScreen.hidden=false;
-  pairForm.reset(); pairError.textContent='';
+  document.getElementById('loginScreen').hidden = false;
+  document.getElementById('appShell').hidden   = true;
+  document.getElementById('applyBar').hidden   = true;
+  setStatus(false);
 }
 
-function onCtrlErr(err) {
-  if(err.status===401) showLogin();
-  else showToast(err.message,true);
+function showApp(deviceName) {
+  document.getElementById('loginScreen').hidden = true;
+  document.getElementById('appShell').hidden   = false;
+  document.getElementById('applyBar').hidden   = false;
+  document.getElementById('deviceName').textContent = deviceName || 'D3stroyer Client';
+  document.getElementById('server-url-txt').textContent = SERVER;
 }
 
-function showToast(msg, isErr=false) {
-  clearTimeout(toastTm);
-  toastEl.textContent=msg;
-  toastEl.classList.toggle('err',isErr);
-  toastEl.classList.add('show');
-  toastTm=setTimeout(()=>toastEl.classList.remove('show'),2200);
+// ── login ────────────────────────────────────────────────────────
+document.getElementById('loginForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const err = document.getElementById('loginError');
+  const btn = document.getElementById('loginBtn');
+  const token = document.getElementById('tokenInput').value.trim();
+  err.textContent = '';
+  btn.disabled = true;
+  btn.textContent = 'Conectando...';
+  try {
+    const r = await fetch(SERVER + '/api/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ token })
+    });
+    if (r.status === 401) throw new Error('Token inválido.');
+    if (!r.ok) throw new Error('Erro ao conectar. Tente novamente.');
+    const d = await r.json();
+    saveToken(token);
+    if (d.state) setState(d.state);
+    setStatus(true);
+    showApp(d.deviceName);
+    showToast('Dispositivo autorizado');
+  } catch(ex) {
+    err.textContent = ex.message;
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Entrar no painel';
+  }
+});
+
+// ── load state do server ─────────────────────────────────────────
+async function loadState() {
+  const token = getToken();
+  if (!token) return;
+  try {
+    const r = await fetch(SERVER + '/api/state', {
+      headers: { 'Authorization': 'Bearer ' + token }
+    });
+    if (r.status === 401) { clearToken(); return; }
+    if (!r.ok) throw new Error();
+    const d = await r.json();
+    if (d.state) setState(d.state);
+    showApp(d.deviceName);
+    setStatus(true);
+  } catch {
+    setStatus(false);
+  }
 }
+
+// ── apply ────────────────────────────────────────────────────────
+document.getElementById('applyBtn').addEventListener('click', async () => {
+  const btn = document.getElementById('applyBtn');
+  btn.disabled = true;
+  btn.textContent = '⏳ ENVIANDO...';
+  try {
+    const r = await fetch(SERVER + '/api/update', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': 'Bearer ' + getToken()
+      },
+      body: JSON.stringify(getState())
+    });
+    if (!r.ok) throw new Error(r.status);
+    okCount++;
+    document.getElementById('ok-count').textContent = okCount;
+    document.getElementById('last-sync').textContent = new Date().toLocaleTimeString('pt-BR');
+    setStatus(true);
+    btn.classList.add('ok-state');
+    btn.textContent = '✓ APLICADO';
+    showToast('Configurações aplicadas!');
+    setTimeout(() => {
+      btn.classList.remove('ok-state');
+      btn.textContent = '▶ APLICAR';
+      btn.disabled = false;
+    }, 1600);
+  } catch {
+    setStatus(false);
+    btn.textContent = '▶ APLICAR';
+    btn.disabled = false;
+    showToast('Erro ao enviar', true);
+  }
+});
+
+// ── reset ────────────────────────────────────────────────────────
+document.getElementById('resetBtn').addEventListener('click', () => {
+  setState(DEFAULTS);
+  showToast('Resetado para padrão');
+});
+
+// ── logout ───────────────────────────────────────────────────────
+document.getElementById('logoutBtn').addEventListener('click', () => {
+  clearToken();
+  setState(DEFAULTS);
+  showLogin();
+  showToast('Sessão encerrada');
+});
+
+// ── boot ─────────────────────────────────────────────────────────
+setState(DEFAULTS);
+loadState().then(() => {
+  if (!getToken()) showLogin();
+});
 </script>
 </body>
 </html>
