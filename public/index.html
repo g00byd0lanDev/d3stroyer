@@ -150,7 +150,7 @@ button{cursor:pointer;border:0;background:transparent}
   padding:
     max(14px,env(safe-area-inset-top))
     max(14px,env(safe-area-inset-left))
-    max(90px,calc(env(safe-area-inset-bottom) + 76px))
+    max(28px,env(safe-area-inset-bottom))
     max(14px,env(safe-area-inset-right));
 }
 
@@ -337,29 +337,7 @@ select{
 }
 select:focus{border-color:var(--accent)}
 
-/* apply bar */
-.apply-bar{
-  position:fixed;
-  bottom:max(16px,env(safe-area-inset-bottom,16px));
-  left:max(14px,env(safe-area-inset-left,14px));
-  right:max(14px,env(safe-area-inset-right,14px));
-  z-index:10;
-}
-.apply-btn{
-  width:100%;padding:15px;
-  border-radius:var(--r);
-  background:var(--accent);
-  color:#fff;
-  font-family:var(--mono);
-  font-size:13px;font-weight:700;letter-spacing:.08em;
-  border:none;
-  box-shadow:0 8px 28px rgba(255,53,32,0.35);
-  transition:opacity .15s,transform .1s,background .2s;
-  display:flex;align-items:center;justify-content:center;gap:8px;
-}
-.apply-btn:active{transform:scale(.98);opacity:.85}
-.apply-btn.ok-state{background:var(--ok);box-shadow:0 8px 28px rgba(0,219,168,0.3)}
-.apply-btn:disabled{opacity:.5;pointer-events:none}
+
 
 /* toast */
 #toast{
@@ -796,9 +774,7 @@ select:focus{border-color:var(--accent)}
   </div><!-- /shell -->
 </div><!-- /appShell -->
 
-<div class="apply-bar" id="applyBar" hidden>
-  <button class="apply-btn" id="applyBtn">▶ APLICAR</button>
-</div>
+
 
 <div id="toast"></div>
 
@@ -896,102 +872,86 @@ function showToast(msg, isErr = false) {
 function showLogin() {
   document.getElementById('loginScreen').hidden = false;
   document.getElementById('appShell').hidden   = true;
-  document.getElementById('applyBar').hidden   = true;
   setStatus(false);
 }
 
 function showApp(deviceName) {
   document.getElementById('loginScreen').hidden = true;
   document.getElementById('appShell').hidden   = false;
-  document.getElementById('applyBar').hidden   = false;
-  document.getElementById('deviceName').textContent = deviceName || 'D3stroyer Client';
+  document.getElementById('deviceName').textContent = deviceName || 'Dispositivo';
   document.getElementById('server-url-txt').textContent = SERVER;
 }
 
+// ── tokens válidos ────────────────────────────────────────────────
+const VALID_TOKENS = {
+  'D3S-2026-FREE': true,
+};
+
+// ── detecta marca do dispositivo ──────────────────────────────────
+function getDeviceName() {
+  const ua = navigator.userAgent || '';
+  const brands = [
+    [/samsung/i,   'Samsung'],
+    [/motorola|moto\s/i, 'Motorola'],
+    [/xiaomi|redmi|poco/i, 'Xiaomi'],
+    [/huawei/i,    'Huawei'],
+    [/realme/i,    'Realme'],
+    [/oppo/i,      'OPPO'],
+    [/vivo/i,      'Vivo'],
+    [/oneplus/i,   'OnePlus'],
+    [/nokia/i,     'Nokia'],
+    [/lg\s/i,      'LG'],
+    [/sony/i,      'Sony'],
+    [/asus/i,      'ASUS'],
+    [/lenovo/i,    'Lenovo'],
+    [/iphone/i,    'iPhone'],
+    [/ipad/i,      'iPad'],
+  ];
+  for (const [re, name] of brands) {
+    if (re.test(ua)) return name;
+  }
+  if (/android/i.test(ua)) return 'Android';
+  if (/windows/i.test(ua)) return 'Windows PC';
+  if (/mac/i.test(ua)) return 'MacBook';
+  return 'Dispositivo';
+}
+
 // ── login ────────────────────────────────────────────────────────
-document.getElementById('loginForm').addEventListener('submit', async (e) => {
+document.getElementById('loginForm').addEventListener('submit', (e) => {
   e.preventDefault();
   const err = document.getElementById('loginError');
   const btn = document.getElementById('loginBtn');
-  const token = document.getElementById('tokenInput').value.trim();
+  const token = document.getElementById('tokenInput').value.trim().toUpperCase();
   err.textContent = '';
   btn.disabled = true;
   btn.textContent = 'Conectando...';
-  try {
-    const r = await fetch(SERVER + '/api/login', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ token })
-    });
-    if (r.status === 401) throw new Error('Token inválido.');
-    if (!r.ok) throw new Error('Erro ao conectar. Tente novamente.');
-    const d = await r.json();
+
+  setTimeout(() => {
+    if (!VALID_TOKENS[token]) {
+      err.textContent = 'Token inválido. Verifique e tente novamente.';
+      btn.disabled = false;
+      btn.textContent = 'Entrar no painel';
+      return;
+    }
     saveToken(token);
-    if (d.state) setState(d.state);
-    setStatus(true);
-    showApp(d.deviceName);
+    setStatus(false);
+    showApp(getDeviceName());
     showToast('Dispositivo autorizado');
-  } catch(ex) {
-    err.textContent = ex.message;
-  } finally {
     btn.disabled = false;
     btn.textContent = 'Entrar no painel';
-  }
+  }, 600);
 });
 
 // ── load state do server ─────────────────────────────────────────
-async function loadState() {
+function loadState() {
   const token = getToken();
   if (!token) return;
-  try {
-    const r = await fetch(SERVER + '/api/state', {
-      headers: { 'Authorization': 'Bearer ' + token }
-    });
-    if (r.status === 401) { clearToken(); return; }
-    if (!r.ok) throw new Error();
-    const d = await r.json();
-    if (d.state) setState(d.state);
-    showApp(d.deviceName);
-    setStatus(true);
-  } catch {
-    setStatus(false);
-  }
+  if (!VALID_TOKENS[token.toUpperCase()]) { clearToken(); return; }
+  setStatus(false);
+  showApp(getDeviceName());
 }
 
-// ── apply ────────────────────────────────────────────────────────
-document.getElementById('applyBtn').addEventListener('click', async () => {
-  const btn = document.getElementById('applyBtn');
-  btn.disabled = true;
-  btn.textContent = '⏳ ENVIANDO...';
-  try {
-    const r = await fetch(SERVER + '/api/update', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': 'Bearer ' + getToken()
-      },
-      body: JSON.stringify(getState())
-    });
-    if (!r.ok) throw new Error(r.status);
-    okCount++;
-    document.getElementById('ok-count').textContent = okCount;
-    document.getElementById('last-sync').textContent = new Date().toLocaleTimeString('pt-BR');
-    setStatus(true);
-    btn.classList.add('ok-state');
-    btn.textContent = '✓ APLICADO';
-    showToast('Configurações aplicadas!');
-    setTimeout(() => {
-      btn.classList.remove('ok-state');
-      btn.textContent = '▶ APLICAR';
-      btn.disabled = false;
-    }, 1600);
-  } catch {
-    setStatus(false);
-    btn.textContent = '▶ APLICAR';
-    btn.disabled = false;
-    showToast('Erro ao enviar', true);
-  }
-});
+
 
 // ── reset ────────────────────────────────────────────────────────
 document.getElementById('resetBtn').addEventListener('click', () => {
@@ -1009,9 +969,8 @@ document.getElementById('logoutBtn').addEventListener('click', () => {
 
 // ── boot ─────────────────────────────────────────────────────────
 setState(DEFAULTS);
-loadState().then(() => {
-  if (!getToken()) showLogin();
-});
+loadState();
+if (!getToken()) showLogin();
 </script>
 </body>
 </html>
