@@ -1,11 +1,11 @@
 // D3stroyer — Remote Control Server
-// language: Node.js, file: server-d3stroyer.js, runtime: Node 18+, Express 4
+// language: Node.js, file: connect.js, runtime: Node 18+, Express 4
 // npm install express cookie-parser uuid
 //
 // Deploy: railway / qualquer Node host
 // SETUP:
 //   1. node keygen.js  → gera private-key.pem
-//   2. node server-d3stroyer.js
+//   2. node connect.js
 
 'use strict';
 
@@ -43,8 +43,7 @@ let maintenanceMode = false;
 let discordUrl      = '';
 
 // Seed inicial de desenvolvimento
-tokens.set('D3S-ALPHA', { clientName: 'Cliente Alpha', createdAt: Date.now() });
-tokens.set('D3S-BETA',  { clientName: 'Cliente Beta',  createdAt: Date.now() });
+tokens.set('D3S-006E89C1FBC7E8ECA76D3E3BBA59362DB830829C735BFDB9', { clientName: 'D3stroyer Client', createdAt: Date.now() });
 
 // ─── Default state — alinhado com a UI do D3stroyer ─────────────────────────
 function defaultState() {
